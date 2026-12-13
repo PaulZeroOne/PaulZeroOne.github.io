@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abhronil Paul — Space Avionics Portfolio</title>
+<meta name="claude:search" content="A single-page portfolio for a space avionics and instrumentation engineer. It opens on a ray-traced black hole you scroll into, with live time-dilation readouts, then crosses the event horizon into an amber tesseract corridor where mission dossiers, capabilities, experience and contact sit in a minimal layout. Dark, cinematic, Interstellar-inspired, mission-control typography.">
+<meta name="description" content="Abhronil Paul — space avionics & instrumentation engineer: high-reliability PCB design, instrumentation and verification for space.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--void:#06080c;--ink:#e8edf0;--mut:#8b939d;--dim:#65707b;--amber:#e5a93c;--line:rgba(255,255,255,.08);--ease:cubic-bezier(.22,1,.36,1);--sans:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--m:clamp(20px,4vw,56px)}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{background:var(--void);color:var(--ink);-webkit-font-smoothing:antialiased;scroll-padding-top:80px}
+body{font:300 17px/1.6 var(--sans);letter-spacing:-.01em;background:var(--void);overflow-x:clip}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.mono{font-family:var(--mono);font-size:11px;line-height:1.5;letter-spacing:.06em;text-transform:uppercase;font-weight:400}
+::selection{background:rgba(229,169,60,.3)}
+:focus-visible{outline:1px solid var(--amber);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ======================= INSIDE: TESSERACT (fixed backdrop) ======================= -->
+<style>
+#tess{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(229,169,60,.1),rgba(229,169,60,.025) 22%,transparent 60%)}
+</style>
+<canvas id="tess" aria-hidden="true"></canvas>
+<div class="gauge" id="gauge" aria-hidden="true"><div class="mk" id="gmk"></div><span class="gl mono" id="gl"></span></div>
+
+<!-- ======================= TOP BAR / HUD ======================= -->
+<style>
+.bar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;gap:24px;height:60px;padding:0 var(--m);color:var(--mut);background:rgba(4,5,8,.82);border-bottom:1px solid var(--line)}
+.brand{color:var(--ink);display:flex;align-items:center;gap:10px}
+.brand i{width:7px;height:7px;background:var(--amber);display:block}
+.readout{margin-left:auto;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.85}
+.readout b{color:var(--amber);font-weight:400}
+.nav{display:flex;gap:22px}
+.nav a{position:relative;transition:color .2s var(--ease),letter-spacing .25s var(--ease)}
+.nav a:hover,.nav a.on{color:var(--amber)}
+.nav a:hover{letter-spacing:.1em}
+.cv{color:var(--amber);border:1px solid rgba(229,169,60,.45);padding:7px 12px;transition:background .2s var(--ease),color .2s var(--ease)}
+.cv:hover{background:var(--amber);color:var(--void)}
+@media(max-width:1180px){.nav{display:none}}@media(max-width:900px){.readout{font-size:9.5px}}
+@media(max-width:560px){.brand span{display:none}.bar{justify-content:space-between;height:52px}.readout{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;background:rgba(4,5,8,.88);border:1px solid var(--line);padding:9px 14px;font-size:10px;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;z-index:45}}
+</style>
+<header class="bar mono">
+  <a class="brand" href="#top"><i></i><span>A. Paul // Space hardware</span></a>
+  <div class="readout" id="readout" aria-live="off">r <b>26.0</b> rₛ · dτ/dt 0.981 · 1 h here = 1.02 h far away</div>
+  <nav class="nav" aria-label="Sections">
+    <a href="#work">Work</a><a href="#caps">Capabilities</a><a href="#log">Log</a><a href="#contact">Contact</a>
+  </nav>
+  <a class="cv" href="assets/AP_Resume_Dec2026.pdf" download="AP_Resume_Dec2026.pdf">CV ↓</a>
+</header>
+
+<main id="top">
+
+<!-- ======================= OUTSIDE: BLACK HOLE + DIVE ======================= -->
+<style>
+#dive{position:relative;height:420vh;z-index:2}
+@media(max-width:760px){#dive{height:340vh}}
+.stage{position:sticky;top:0;height:100vh;height:100lvh;min-height:520px;overflow:hidden;background:#020305}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage.fallback{background:radial-gradient(ellipse 60% 6% at 50% 52%,rgba(229,169,60,.7),transparent 70%),radial-gradient(circle at 50% 50%,#000 0 14%,rgba(255,236,200,.55) 15%,rgba(229,169,60,.18) 19%,#020305 42%)}
+.flash{position:absolute;inset:0;pointer-events:none;opacity:0;--r:0px;background:radial-gradient(circle at 50% var(--cy,50%),#000 0,#000 var(--r),rgba(255,226,170,.95) calc(var(--r) + 1.5px),rgba(229,169,60,.45) calc(var(--r) + 14px),rgba(229,169,60,0) calc(var(--r) + 110px))}
+#warp{pointer-events:none}
+.shade{position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:none;background:linear-gradient(180deg,rgba(2,3,5,0),rgba(2,3,5,.72))}
+@media(max-width:700px){.shade{height:62%;background:linear-gradient(180deg,rgba(2,3,5,0),rgba(2,3,5,.88) 45%)}}
+.land{position:absolute;left:var(--m);right:var(--m);bottom:clamp(28px,7vh,72px);display:flex;justify-content:space-between;align-items:flex-end;gap:32px;will-change:opacity,transform}
+.land h1{font-weight:300;font-size:clamp(40px,6vw,84px);line-height:1;letter-spacing:-.035em}
+.land .role{margin-top:14px;font-size:clamp(17px,1.6vw,22px);color:var(--ink);opacity:.8}
+.land .meta{margin-top:22px;color:var(--mut);display:flex;flex-wrap:wrap;gap:8px 18px}
+.land .meta b{color:var(--amber);font-weight:400}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amber);margin-right:8px;vertical-align:1px;animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.cue{color:var(--mut);text-align:right;white-space:nowrap}
+.cue i{display:block;width:1px;height:48px;background:linear-gradient(var(--amber),transparent);margin:0 0 12px auto;animation:drop 2.2s var(--ease) infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.dive-notes{position:absolute;left:var(--m);top:50%;transform:translateY(-50%);max-width:300px;color:var(--mut)}
+.dive-notes p{background:rgba(2,3,5,.78);border-left:1px solid var(--amber);padding:14px 16px;opacity:0;transform:translateY(10px);transition:opacity .6s var(--ease),transform .6s var(--ease);position:absolute;left:0;top:0;width:300px}
+.dive-notes p.on{opacity:1;transform:none}
+.dive-notes b{display:block;color:var(--amber);font-weight:400;margin-bottom:8px}
+@media(max-width:700px){.land{flex-direction:column;align-items:flex-start;gap:22px}.cue{text-align:left}.cue i{margin-left:0}.dive-notes{top:auto;bottom:calc(72px + 4vh);transform:none;right:var(--m);max-width:none}.dive-notes p{width:100%;position:absolute;bottom:0;top:auto}}
+@media (prefers-reduced-motion:reduce){#dive{height:100vh}.dive-notes{display:none}}
+</style>
+<section id="dive" aria-label="Black hole — scroll to cross the event horizon">
+  <div class="stage" id="stage">
+    <canvas id="bh" aria-hidden="true"></canvas>
+    <canvas id="warp" aria-hidden="true"></canvas>
+    <div class="flash" id="flash"></div>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="dive-notes mono" aria-hidden="true">
+      <p data-at="0.12"><b>Gravitational lensing</b>The far side of the disk is bent over and under the shadow. Light that should be hidden reaches you anyway.</p>
+      <p data-at="0.3"><b>Photon sphere · 1.5 rₛ</b>Light can orbit here. Every ring you see is the same disk, imaged again after another half-turn.</p>
+      <p data-at="0.47"><b>Doppler beaming</b>Gas on the approaching side is brightened and blue-shifted; the receding side dims.</p>
+      <p data-at="0.63"><b>Time dilation</b>Your clock runs slow against the outside universe. The readout above is the static-observer factor √(1 − rₛ/r).</p>
+    </div>
+    <div class="land" id="land">
+      <div>
+        <h1>Abhronil Paul</h1>
+        <p class="role">Space Avionics &amp; Instrumentation Engineer</p>
+        <div class="meta mono">
+          <span>MSc Electronics · Politecnico di Milano ’26</span>
+          <span><b>Avionics Engineer · Digantara</b></span>
+          <span id="utc">--:--:-- UTC</span>
+        </div>
+      </div>
+      <div class="cue mono"><i aria-hidden="true"></i><span id="cueVerb">Scroll</span> to cross<br>the event horizon</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= CONTENT (inside) ======================= -->
+<style>
+.inside{position:relative;z-index:2}
+.blk{padding:clamp(96px,16vh,180px) var(--m) 0;max-width:1240px;margin:0 auto}
+.lab{color:var(--amber);display:flex;gap:14px;align-items:center;margin-bottom:28px}
+.lab::after{content:'';flex:1;height:1px;background:var(--line);transform-origin:left;transform:scaleX(var(--k,1));transition:transform 1.1s var(--ease)}
+.big{font-size:clamp(28px,3.4vw,48px);line-height:1.12;letter-spacing:-.025em;font-weight:300;max-width:22ch}
+.big em{font-style:normal;color:var(--amber)}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.pre .lab{--k:0}.in .lab,.lab.in{--k:1}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:56px;border-top:1px solid var(--line)}
+.figs div{padding:22px 24px 0 0}
+.figs b{display:block;font-weight:300;font-size:clamp(30px,3.4vw,46px);letter-spacing:-.03em;color:var(--ink);line-height:1}
+.figs b small{font-size:.5em;color:var(--amber);margin-left:4px}
+.figs span{display:block;margin-top:10px;color:var(--mut)}
+@media(max-width:700px){.figs{grid-template-columns:1fr}.figs div{padding:18px 0;border-bottom:1px solid var(--line)}}
+</style>
+<div class="inside">
+
+<section class="blk" id="intro">
+  <div class="lab mono rv">00 · Signal acquired</div>
+  <p class="big rv">I design high-reliability PCBs, precision instrumentation and control electronics for <em>launch, vacuum and radiation</em>, and stay with every board from schematic to production handoff.</p>
+  <div class="figs rv">
+    <div><b>~3<small>ms</small></b><span class="mono">Passive motor-driver fault detection</span></div>
+    <div><b>8<small>layers</small></b><span class="mono">Radiation-tolerant lunar PDU · −18% BOM</span></div>
+    <div><b>0→6<small>TRL</small></b><span class="mono">Four revisions in twelve months</span></div>
+  </div>
+</section>
+
+<!-- ======================= MISSION DOSSIERS ======================= -->
+<style>
+.ml{list-style:none;border-top:1px solid var(--line)}
+.mr{position:relative;display:grid;grid-template-columns:56px minmax(0,1.3fr) minmax(0,1fr) 120px;gap:24px;align-items:baseline;padding:26px 0;border-bottom:1px solid var(--line);cursor:pointer;transition:padding .35s var(--ease)}
+.mr .n{color:var(--dim)}
+.mr h3{font-weight:300;font-size:clamp(20px,2vw,28px);letter-spacing:-.02em;line-height:1.2;transition:color .25s var(--ease),letter-spacing .35s var(--ease)}
+.mr .d{color:var(--mut)}
+.mr .o{color:var(--dim);text-align:right}
+.mr::before{content:'';position:absolute;left:0;bottom:-1px;height:1px;width:100%;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
+.mr:hover::before,.mr:focus-visible::before{transform:scaleX(1)}
+.mr:hover h3,.mr:focus-visible h3{color:var(--amber);letter-spacing:-.01em}
+.mr:hover .n,.mr:focus-visible .n{color:var(--amber)}
+.mr .thumb{display:none}
+@media(max-width:800px){.mr{grid-template-columns:40px minmax(0,1fr)}.mr .d,.mr .o{grid-column:2}.mr .o{text-align:left}.mr .thumb{display:block;grid-column:1/-1}}
+/* placeholder image frames */
+.ph{position:relative;aspect-ratio:16/9;overflow:hidden;background:repeating-linear-gradient(45deg,#0d1018 0 10px,#0a0c12 10px 20px);border:1px solid var(--line)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph span{position:absolute;left:12px;bottom:10px;color:var(--dim)}
+.ph::before,.ph::after{content:'';position:absolute;width:12px;height:12px;border:1px solid var(--amber);z-index:2;opacity:.8}
+.ph::before{top:6px;left:6px;border-right:0;border-bottom:0}
+.ph::after{bottom:6px;right:6px;border-left:0;border-top:0}
+/* hover preview */
+.peek{position:fixed;left:0;top:0;width:340px;z-index:30;pointer-events:none;opacity:0;transform:translate3d(-999px,0,0);transition:opacity .25s var(--ease)}
+.peek.on{opacity:1}
+.peek .cap{margin-top:8px;color:var(--amber)}
+@media(hover:none){.peek{display:none}}
+</style>
+<section class="blk" id="work">
+  <div class="lab mono rv">01 · Mission dossiers</div>
+  <ol class="ml" id="ml"></ol>
+  <div class="peek" id="peek" aria-hidden="true"><figure class="ph" id="peekph"><img id="peekimg" alt=""><span class="mono" id="peekpath"></span></figure><div class="cap mono" id="peekcap"></div></div>
+</section>
+
+<!-- ======================= CAPABILITIES ======================= -->
+<style>
+.cap3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px}
+.cap3 div{border-top:1px solid var(--line);padding-top:18px}
+.cap3 h4{font-weight:400;color:var(--amber);margin-bottom:14px}
+.cap3 li{list-style:none;padding:7px 0;color:var(--ink);font-size:16px;border-bottom:1px dashed rgba(255,255,255,.05);transition:color .2s var(--ease),padding-left .3s var(--ease)}
+.cap3 li:hover{color:var(--amber);padding-left:6px}
+@media(max-width:800px){.cap3{grid-template-columns:1fr;gap:28px}}
+</style>
+<section class="blk" id="caps">
+  <div class="lab mono rv">02 · Capabilities</div>
+  <div class="cap3 rv">
+    <div><h4 class="mono">Design</h4><ul><li>Altium Designer · KiCad</li><li>High-speed layout, up to 8 layers · DDR4</li><li>SI / PI / EMC</li><li>Mixed-signal instrumentation</li></ul></div>
+    <div><h4 class="mono">Verify &amp; qualify</h4><ul><li>Bring-up &amp; debug</li><li>Hardware-in-the-loop fault injection</li><li>ECSS · NASA-STD-8739</li><li>IPC-7711/7721 · MIL-STD</li></ul></div>
+    <div><h4 class="mono">Build</h4><ul><li>C / C++ · Python firmware</li><li>FPGA · VHDL</li><li>RISC-V, RTL → GDSII</li><li>MATLAB DSP</li></ul></div>
+  </div>
+</section>
+
+<!-- ======================= EXPERIENCE LOG ======================= -->
+<style>
+.xl{list-style:none;border-top:1px solid var(--line)}
+.xr{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1.2fr) 110px;gap:24px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
+.lg{position:relative;width:44px;height:44px;border:1px solid var(--line);background:#0b0e14;display:grid;place-items:center;overflow:hidden}
+.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:7px;background:#0b0e14}
+.lg span{color:var(--amber)}
+.xr h3{font-weight:400;font-size:17px;letter-spacing:-.01em}
+.xr .org{color:var(--mut);margin-top:2px}
+.xr p{color:var(--mut);font-size:15px;line-height:1.5}
+.xr .w{color:var(--dim);text-align:right}
+@media(max-width:800px){.xr{grid-template-columns:44px minmax(0,1fr);align-items:start}.xr p,.xr .w{grid-column:2}.xr .w{text-align:left}}
+.edu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:72px}
+.edu>div{border-top:1px solid var(--line);padding-top:18px}
+.edu h4{font-weight:400;color:var(--amber);margin-bottom:16px}
+.edu dl div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.05)}
+.edu dd{color:var(--dim);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{border:1px solid var(--line);padding:7px 12px;color:var(--mut);transition:border-color .2s var(--ease),color .2s var(--ease)}
+.chips span:hover{border-color:var(--amber);color:var(--ink)}
+.now{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:32px;align-items:end;margin-top:72px}
+.now .ph{aspect-ratio:4/3}
+.now dl div{display:flex;gap:18px;padding:10px 0;border-bottom:1px solid var(--line)}
+.now dt{color:var(--dim);width:90px}
+@media(max-width:800px){.edu,.now{grid-template-columns:1fr;gap:32px}}
+</style>
+<section class="blk" id="log">
+  <div class="lab mono rv">03 · Experience log</div>
+  <ol class="xl rv">
+    <li class="xr"><div class="lg"><img src="images/digantara.jpg" alt="Digantara logo" onerror="this.remove()"><span class="mono">DG</span></div><div><h3>Avionics Engineer</h3><div class="org mono">Digantara</div></div><p>Developing avionics solutions for space weather monitoring in Geostationary Orbit.</p><div class="w mono">2026 — Present</div></li>
+    <li class="xr"><div class="lg"><img src="images/lunar.png" alt="Lunar Outpost EU logo" onerror="this.remove()"><span class="mono">LO</span></div><div><h3>Hardware Engineer</h3><div class="org mono">Lunar Outpost EU</div></div><p>Co-lead architect, lunar power distribution &amp; sensing. Full lifecycle; −18% BOM.</p><div class="w mono">2025 — 2026</div></li>
+    <li class="xr"><div class="lg"><img src="images/revolv.jpg" alt="Revolv Space logo" onerror="this.remove()"><span class="mono">RS</span></div><div><h3>Hardware Engineer Intern</h3><div class="org mono">Revolv Space BV</div></div><p>Rad-tolerant CubeSat avionics; ECSS &amp; NASA-STD-8739 passed; fault-injection firmware.</p><div class="w mono">2025</div></li>
+    <li class="xr"><div class="lg"><img src="images/capsule.png" alt="Capsule Corporation logo" onerror="this.remove()"><span class="mono">CC</span></div><div><h3>Avionics Systems Engineer</h3><div class="org mono">Capsule Corporation SRL</div></div><p>First hardware hire. Data-acquisition / valve-control board from TRL0 to TRL6; four revisions in 12 months.</p><div class="w mono">2023 — 2025</div></li>
+    <li class="xr"><div class="lg"><img src="images/st.png" alt="STMicroelectronics logo" onerror="this.remove()"><span class="mono">ST</span></div><div><h3>R&amp;D Intern</h3><div class="org mono">STMicroelectronics</div></div><p>RTL design &amp; verification for STM32 control blocks.</p><div class="w mono">2022</div></li>
+  </ol>
+  <div class="edu rv">
+    <div><h4 class="mono">Education</h4><dl>
+      <div><dt>M.S. Electronics Engineering · Politecnico di Milano</dt><dd class="mono">2026</dd></div>
+      <div><dt>B.E. Electronics Engineering · Thapar University</dt><dd class="mono">2022</dd></div>
+    </dl></div>
+    <div><h4 class="mono">Certification &amp; community</h4><div class="chips mono"><span>IPC-7711/7721</span><span>SGAC Small Satellites</span><span>PoliSpace · ESA FYS</span><span>EnduroSat Space Cadet</span><span>Formula Student</span></div></div>
+  </div>
+  <div class="now rv">
+    <figure class="ph"><img src="images/bench.jpeg" alt="My workbench" loading="lazy" onerror="this.remove()"><span class="mono">images/bench.jpeg · 4:3</span></figure>
+    <div><h4 class="mono" style="color:var(--amber);font-weight:400;margin-bottom:12px">The bench · currently</h4><dl class="mono">
+      <div><dt>Building</dt><dd>PCBflow · next rev</dd></div>
+      <div><dt>Reading</dt><dd>Chip War</dd></div>
+    </dl></div>
+  </div>
+</section>
+
+<!-- ======================= CONTACT ======================= -->
+<style>
+#contact{padding-bottom:clamp(80px,14vh,140px)}
+#contact .big{max-width:18ch;font-size:clamp(34px,5vw,72px)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:44px}
+.lk{position:relative;padding:14px 20px;border:1px solid var(--line);color:var(--ink);transition:color .2s var(--ease),border-color .2s var(--ease),letter-spacing .3s var(--ease)}
+.lk:hover{color:var(--amber);border-color:rgba(229,169,60,.5);letter-spacing:.1em}
+.lk.cta{background:var(--amber);border-color:var(--amber);color:var(--void)}
+.lk.cta:hover{background:transparent;color:var(--amber)}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:120px;padding:22px 0;border-top:1px solid var(--line);color:var(--dim)}
+@media(max-width:600px){.links{flex-direction:column}.lk{text-align:center}}
+</style>
+<section class="blk" id="contact">
+  <div class="lab mono rv">04 · Comms open</div>
+  <h2 class="big rv">Let’s build hardware that <em>doesn’t come back</em> for repairs.</h2>
+  <div class="links mono rv">
+    <a class="lk" href="mailto:paul.abhronil@gmail.com">paul.abhronil@gmail.com</a>
+    <a class="lk" href="https://linkedin.com/in/abhronilpaul0" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a class="lk" href="https://github.com/PaulZeroOne" target="_blank" rel="noopener">GitHub ↗</a>
+    <a class="lk cta" href="assets/AP_Resume_Dec2026.pdf" download="AP_Resume_Dec2026.pdf">Download CV ↓</a>
+  </div>
+  <div class="foot mono"><span>© 2026 Abhronil Paul</span><span>r &lt; rₛ · signal terminated · GND</span></div>
+</section>
+
+</div>
+</main>
+
+<!-- ======================= DOSSIER PANEL ======================= -->
+<style>
+.dos{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:var(--m);background:rgba(3,4,7,.82);opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+.dos.on{opacity:1;pointer-events:auto}
+.dp{width:min(1080px,100%);max-height:calc(100vh - 2*var(--m));overflow:auto;background:#080a0f;border:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);transform:translateY(16px);transition:transform .45s var(--ease)}
+.dos.on .dp{transform:none}
+.dp .ph{border:0;border-right:1px solid var(--line);height:100%;aspect-ratio:auto;min-height:320px}
+.dpb{padding:32px}
+.dpt{display:flex;justify-content:space-between;color:var(--amber);margin-bottom:22px}
+.dpt button{background:none;border:0;color:var(--mut);cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;padding:8px 0}
+.dpt button:hover{color:var(--amber)}
+.dp h3{font-weight:300;font-size:clamp(26px,2.6vw,36px);line-height:1.1;letter-spacing:-.025em}
+.dp .sub{color:var(--mut);margin:10px 0 26px}
+.dp dl div{padding:13px 0;border-top:1px solid var(--line)}
+.dp dt{color:var(--dim);margin-bottom:4px}
+.dp dd{font-size:16px}
+.dp .gh{display:inline-block;margin-top:24px;color:var(--amber)}
+.dp .gh:hover{letter-spacing:.1em}
+@media(max-width:800px){.dp{grid-template-columns:1fr}.dp .ph{border-right:0;border-bottom:1px solid var(--line);aspect-ratio:16/9;min-height:0}}
+
+/* depth gauge */
+.gauge{position:fixed;right:clamp(8px,1.4vw,22px);top:96px;bottom:96px;width:1px;background:var(--line);z-index:35;pointer-events:none}
+.gauge i{position:absolute;left:-3px;width:7px;height:1px;background:rgba(255,255,255,.22)}
+.gauge .mk{position:absolute;left:-4px;top:0;width:9px;height:9px;border:1px solid var(--amber);transform:translateY(-50%) rotate(45deg);background:var(--void)}
+.gauge .gl{position:absolute;right:14px;top:0;transform:translateY(-50%);color:var(--amber);white-space:nowrap;font-size:9.5px}
+@media(max-width:560px){.gauge{top:76px;bottom:76px}.gauge .gl{display:none}}
+/* touch: the row in the middle of the screen locks on and opens its image */
+@media (hover:none),(max-width:800px){
+  .mr .thumb{display:grid;grid-column:1/-1;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .6s var(--ease),opacity .5s var(--ease)}
+  .mr .thumb>figure{min-height:0;overflow:hidden}
+  .mr.act .thumb{grid-template-rows:1fr;opacity:1}
+  .mr.act h3,.mr.act .n{color:var(--amber)}
+  .mr.act::before{transform:scaleX(1)}
+  .mr{gap:6px 16px;padding:22px 0}
+}
+/* dossier as a bottom sheet on phones */
+.grab{display:none}
+@media(max-width:800px){
+  .dos{place-items:end stretch;padding:0}
+  .dp{width:100%;max-height:90vh;max-height:90svh;border-left:0;border-right:0;border-bottom:0;transform:translateY(100%);transition:transform .5s var(--ease)}
+  .dos.on .dp{transform:none}
+  .grab{display:block;width:44px;height:4px;border-radius:2px;background:rgba(255,255,255,.25);margin:10px auto 0;grid-column:1/-1}
+  .dpb{padding:22px var(--m) calc(28px + env(safe-area-inset-bottom))}
+}
+
+/* ===== phone layout ===== */
+@media(max-width:700px){
+  body{font-size:16px}
+  .blk{padding-top:84px}
+  .lab{margin-bottom:20px}
+  .big{font-size:24px;line-height:1.3;letter-spacing:-.015em}
+  #contact .big{font-size:34px;line-height:1.12}
+  .figs{margin-top:36px}
+  .figs b{font-size:32px}
+  .land h1{font-size:42px}
+  .land .role{font-size:16px;margin-top:10px}
+  .land .meta{margin-top:16px;gap:6px 14px}
+  .shade{height:55%}
+  .mr{grid-template-columns:34px minmax(0,1fr)}
+  .mr h3{font-size:19px}
+  .mr .d{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:14px;line-height:1.45}
+  .mr .o{font-size:10px}
+  .mr .thumb{margin-top:6px}
+  .cap3 li{font-size:15px;padding:6px 0}
+  .xr{grid-template-columns:36px minmax(0,1fr);gap:4px 14px;padding:18px 0}
+  .lg{width:36px;height:36px}
+  .xr h3{font-size:16px}
+  .xr p{font-size:14px}
+  .xr p:empty{display:none}
+  .edu{margin-top:52px}
+  .edu dl div{flex-direction:column;gap:2px}
+  .now{margin-top:52px;gap:20px}
+  .now .ph{max-width:240px}
+  .links{margin-top:32px}
+  .foot{margin-top:72px;font-size:10px}
+  body.inside-now .readout{opacity:0;pointer-events:none}
+  .readout{transition:opacity .4s var(--ease)}
+}
+</style>
+<div class="dos" id="dos" role="dialog" aria-modal="true" aria-labelledby="dpTitle">
+  <div class="dp" id="dp"><div class="grab" aria-hidden="true"></div>
+    <figure class="ph" id="dpPh"><img id="dpImg" alt=""><span class="mono" id="dpPath"></span></figure>
+    <div class="dpb">
+      <div class="dpt mono"><span id="dpId">Dossier 001</span><button type="button" id="dpClose">Close [Esc]</button></div>
+      <h3 id="dpTitle"></h3>
+      <p class="sub mono" id="dpSub"></p>
+      <dl id="dpDl"></dl>
+      <a class="gh mono" id="dpGh" href="https://github.com/PaulZeroOne" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+'use strict';
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TOUCH = matchMedia('(hover: none)').matches || matchMedia('(pointer: coarse)').matches;
+const MOBILE = innerWidth < 760;
+/* mobile URL bars change innerHeight while scrolling: keep a stable viewport height */
+let VW = innerWidth, VH = innerHeight;
+const vpChanged = () => { if (innerWidth !== VW || Math.abs(innerHeight - VH) > 160) { VW = innerWidth; VH = innerHeight; return true; } return false; };
+const $ = (s) => document.querySelector(s);
+
+/* ---------------- data ---------------- */
+const MISSIONS = [
+  { id:'001', t:'Smart Passive Fault-Tolerant Wrapper', d:'Catches motor-driver faults in ~3 ms — passively, in hardware', o:'MSc thesis', img:'images/spftw.jpg',
+    f:[['System','Passive fault-tolerant wrapper around a DRV8462 stepper driver · mixed-signal'],['Environment','CubeSat solar-array stepper motor control'],['Key constraint','Detect motor-driver faults in ~3 ms, with no firmware in the loop'],['Architecture','Passive hardware detection · MSc thesis, Politecnico di Milano']] },
+  { id:'002', t:'Lunar Rover Power Distribution Unit', d:'8-layer, radiation-tolerant power distribution & sensing', o:'Lunar Outpost EU', img:'images/lunar-pdu.jpg',
+    f:[['System','Power distribution & sensing unit for a lunar rover'],['Environment','Lunar surface · radiation-tolerant design'],['Key constraint','−18% BOM across the full lifecycle'],['Architecture','8-layer board · co-lead architect']] },
+  { id:'003', t:'CubeSat Debris Detection Pipeline', d:'Ultrasonic sensing to trajectory estimation', o:'EnduroSat', img:'images/cube.jpg', gh:true,
+    f:[['System','Debris detection pipeline'],['Environment','CubeSat'],['Method','Ultrasonic sensing · trajectory estimation'],['Architecture','MATLAB DSP']] },
+  { id:'004', t:'PESCA — CubeSat Payload', d:'Data acquisition for perovskite characterisation', o:'Flight payload', img:'images/pesca.png', gh:true,
+    f:[['System','CubeSat flight payload'],['Purpose','Perovskite characterisation'],['Architecture','Data acquisition (DAQ)']] },
+  { id:'005', t:'Edge AI Debris Accelerator', d:'CNN inference on FPGA for avionics', o:'FPGA', img:'images/fpga.jpg', gh:true,
+    f:[['System','Debris accelerator for on-board inference'],['Environment','Avionics'],['Architecture','FPGA · CNN inference']] },
+  { id:'006', t:'RISC-V Core — RTL to GDSII', d:'Open-source core taken through a full tapeout flow', o:'Open source', img:'images/riscv.png', gh:true,
+    f:[['System','RISC-V core'],['Flow','RTL → GDSII'],['Tooling','OpenLane · open source']] }
+];
+
+/* ---------------- dossier list + hover peek ---------------- */
+const ml = $('#ml');
+const phHTML = (src, label) => '<figure class="ph"><img src="' + src + '" alt="" loading="lazy" onerror="this.remove()"><span class="mono">' + label + '</span></figure>';
+ml.innerHTML = MISSIONS.map((m, i) =>
+  '<li class="mr rv" tabindex="0" role="button" data-i="' + i + '" aria-label="Open dossier ' + m.id + ': ' + m.t + '">' +
+  '<span class="n mono">' + m.id + '</span><h3>' + m.t + '</h3><span class="d mono">' + m.d + '</span><span class="o mono">' + m.o + '</span>' +
+  '<div class="thumb">' + phHTML(m.img, m.img + ' · 16:9') + '</div></li>').join('');
+
+const peek = $('#peek'), peekImg = $('#peekimg'), peekPath = $('#peekpath'), peekCap = $('#peekcap');
+let px = -999, py = 0, tx = -999, ty = 0, peekOn = false;
+function setPeek(m) {
+  peekImg.style.display = '';
+  peekImg.onerror = () => { peekImg.style.display = 'none'; };
+  peekImg.src = m.img;
+  peekPath.textContent = m.img + ' · 16:9';
+  peekCap.textContent = 'Dossier ' + m.id + ' · click to open';
+}
+ml.addEventListener('pointerover', (e) => {
+  const r = e.target.closest('.mr'); if (!r) return;
+  setPeek(MISSIONS[+r.dataset.i]); peekOn = true; peek.classList.add('on');
+});
+ml.addEventListener('pointerleave', () => { peekOn = false; peek.classList.remove('on'); });
+window.addEventListener('pointermove', (e) => {
+  tx = e.clientX + 28; ty = e.clientY - 110;
+  if (tx + 350 > innerWidth) tx = e.clientX - 370;
+  if (px < -900) { px = tx; py = ty; }
+}, { passive: true });
+(function peekLoop() {
+  if (peekOn) { px += (tx - px) * (RM ? 1 : 0.18); py += (ty - py) * (RM ? 1 : 0.18); peek.style.transform = 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0)'; }
+  requestAnimationFrame(peekLoop);
+})();
+
+/* dossier panel */
+const dos = $('#dos'); let lastFocus = null;
+function openDossier(i) {
+  const m = MISSIONS[i];
+  $('#dpId').textContent = 'Dossier ' + m.id;
+  $('#dpTitle').textContent = m.t;
+  $('#dpSub').textContent = m.o;
+  const img = $('#dpImg'); img.style.display = ''; img.onerror = () => { img.style.display = 'none'; }; img.src = m.img;
+  $('#dpPath').textContent = m.img + ' · 16:9';
+  const dl = $('#dpDl'); dl.textContent = '';
+  m.f.forEach(([k, v]) => { const d = document.createElement('div'); const dt = document.createElement('dt'); dt.className = 'mono'; dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; d.append(dt, dd); dl.append(d); });
+  $('#dpGh').style.display = m.gh ? '' : 'none';
+  lastFocus = document.activeElement; dos.classList.add('on'); $('#dpClose').focus();
+}
+function closeDossier() { dos.classList.remove('on'); if (lastFocus) lastFocus.focus(); }
+ml.addEventListener('click', (e) => { const r = e.target.closest('.mr'); if (r) openDossier(+r.dataset.i); });
+ml.addEventListener('keydown', (e) => { const r = e.target.closest('.mr'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDossier(+r.dataset.i); } });
+$('#dpClose').addEventListener('click', closeDossier);
+dos.addEventListener('click', (e) => { if (e.target === dos) closeDossier(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dos.classList.contains('on')) closeDossier(); });
+
+/* reveals */
+const rvs = document.querySelectorAll('.rv');
+if (RM || !('IntersectionObserver' in window)) rvs.forEach(el => el.classList.add('in'));
+else {
+  const io = new IntersectionObserver((en) => en.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -12% 0px' });
+  rvs.forEach((el, i) => { el.style.transitionDelay = (el.classList.contains('mr') ? (+el.dataset.i) * 60 : 0) + 'ms'; io.observe(el); });
+}
+
+/* UTC clock */
+if (TOUCH) $('#cueVerb').textContent = 'Swipe';
+const utc = $('#utc');
+const tickUTC = () => { const d = new Date(); utc.textContent = [d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()].map(n => String(n).padStart(2, '0')).join(':') + ' UTC'; };
+tickUTC(); setInterval(tickUTC, 1000);
+
+/* nav state */
+const navLinks = document.querySelectorAll('.nav a');
+const secIO = new IntersectionObserver((en) => en.forEach(x => { if (x.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + x.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+['work', 'caps', 'log', 'contact'].forEach(id => secIO.observe(document.getElementById(id)));
+
+/* shared scroll state */
+const diveSec = $('#dive');
+const diveRun = () => diveSec.offsetHeight - VH;
+const diveP = () => { const run = diveRun(); return run > 0 ? Math.min(1, Math.max(0, scrollY / run)) : 1; };
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+let mxN = 0, myN = 0;
+window.addEventListener('pointermove', (e) => { mxN = e.clientX / innerWidth * 2 - 1; myN = e.clientY / innerHeight * 2 - 1; }, { passive: true });
+
+/* ======================================================================
+   BLACK HOLE — Schwarzschild ray tracer (units: rₛ = 1)
+   Each pixel's photon is integrated along its bent path; where it crosses
+   the disk plane the disk is sampled, where it falls below r = 1 it is lost.
+   ====================================================================== */
+const stage = $('#stage'), bhCv = $('#bh'), flash = $('#flash'), land = $('#land'), readout = $('#readout');
+const shadeEl = document.querySelector('.shade');
+const notes = Array.from(document.querySelectorAll('.dive-notes p'));
+let gl = null, U = null;
+try { gl = bhCv.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' }); } catch (e) {}
+if (gl) {
+  const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  const FS = `
+precision highp float;
+uniform vec2 uRes; uniform float uT; uniform float uDist; uniform float uYaw; uniform float uPitch; uniform float uFov; uniform vec3 uAim; uniform float uRoll; uniform float uShift;
+#define STEPS ${MOBILE ? 105 : 180}
+#define RIN 2.6
+#define ROUT 14.0
+float h31(vec3 p){p=fract(p*0.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
+            mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.07+vec3(1.7,9.2,3.1);a*=.5;}return s;}
+vec3 sky(vec3 d){
+  vec3 c=vec3(0.);
+  for(int L=0;L<3;L++){
+    float sc=L==0?70.:(L==1?150.:300.);
+    vec3 q=d*sc; vec3 id=floor(q); vec3 f=fract(q)-.5; float h=h31(id);
+    float th=L==0?.982:(L==1?.986:.99);
+    if(h>th){ vec3 o=vec3(h31(id+3.1),h31(id+7.7),h31(id+1.3))-.5; float dd=length(f-o*.55);
+      float b=(L==0?1.6:(L==1?.9:.5))*(.4+.6*h31(id+9.));
+      vec3 tint=mix(vec3(1.,.86,.66),vec3(.85,.9,1.),h31(id+5.));
+      c+=tint*b*smoothstep(.12,0.,dd); }
+  }
+  float band=exp(-pow(dot(d,normalize(vec3(.35,1.,.25)))*3.2,2.));
+  c+=vec3(.62,.55,.47)*band*.07*(.4+fbm(d*7.));
+  return c;
+}
+vec4 disk(vec3 p, vec3 rd){
+  float r=length(p.xz);
+  if(r<RIN||r>ROUT) return vec4(0.);
+  float om=1.3/pow(r,1.5);
+  float a=atan(p.z,p.x)-uT*om;
+  vec2 q=vec2(cos(a),sin(a))*r;
+  float n=fbm(vec3(q*1.25,r*.35));
+  float rings=.55+.45*sin(r*7.5+n*5.);
+  float streak=fbm(vec3(q.x*3.,q.y*3.,r*4.));
+  float dens=smoothstep(RIN,RIN+.45,r)*smoothstep(ROUT,ROUT-6.,r);
+  float T=pow(RIN/r,.85);
+  vec3 col=mix(vec3(.72,.32,.07),vec3(1.,.9,.72),smoothstep(.25,.95,T));
+  col=mix(col,vec3(1.,.98,.94),smoothstep(.9,1.,T));
+  vec3 v=normalize(vec3(-p.z,0.,p.x))*sqrt(.5/r);
+  float g=1.+dot(v,-rd)*1.15;
+  float I=dens*(.25+.95*n*rings+.35*streak)*T*2.1*clamp(g*g*g,.15,3.2);
+  return vec4(col*I,clamp(I*.85,0.,1.));
+}
+void main(){
+  vec2 uv=(gl_FragCoord.xy-.5*uRes)/min(uRes.x,uRes.y);
+  vec3 ro=vec3(sin(uYaw)*cos(uPitch),sin(uPitch),-cos(uYaw)*cos(uPitch))*uDist;
+  vec3 tg=normalize(cross(vec3(0.,1.,0.),ro)); vec3 fw=normalize(normalize(-ro)+vec3(0.,-uAim.x,0.)+tg*uAim.y);
+  vec3 upW=normalize(vec3(sin(.1),cos(.1),0.));
+  vec3 rt0=normalize(cross(upW,fw)); vec3 up0=cross(fw,rt0);
+  float cr=cos(uRoll), sr=sin(uRoll); vec3 rt=rt0*cr+up0*sr; vec3 up=up0*cr-rt0*sr;
+  vec3 rd=normalize(fw*uFov+rt*uv.x+up*(uv.y+uShift));
+  vec3 pos=ro, v=rd; vec3 hv=cross(pos,v); float h2=dot(hv,hv);
+  vec3 col=vec3(0.); float al=0.; bool lost=false;
+  for(int i=0;i<STEPS;i++){
+    float r2=dot(pos,pos); float r=sqrt(r2);
+    float dt=clamp(.085*r*(.45+.55*smoothstep(1.4,3.2,r)),.012,1.6);
+    vec3 pp=pos;
+    v+=-1.5*h2*pos/(r2*r2*r)*dt; pos+=v*dt;
+    if(pp.y*pos.y<0.){ float t=pp.y/(pp.y-pos.y); vec4 dc=disk(mix(pp,pos,t),normalize(v)); col+=(1.-al)*dc.rgb; al+=(1.-al)*dc.a; if(al>.985) break; }
+    if(r<1.){lost=true;break;}
+    if(r>max(uDist*1.6,34.)&&dot(pos,v)>0.) break;
+  }
+  if(!lost) col+=(1.-al)*sky(normalize(v));
+  col=1.-exp(-col*1.25);
+  col*=1.-.35*dot(uv,uv);
+  gl_FragColor=vec4(pow(col,vec3(.95)),1.);
+}`;
+  const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(o)); return null; } return o; };
+  const vs = mk(gl.VERTEX_SHADER, VS), fs = mk(gl.FRAGMENT_SHADER, FS);
+  if (vs && fs) {
+    const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+    if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {
+      gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      U = {}; ['uRes', 'uT', 'uDist', 'uYaw', 'uPitch', 'uFov', 'uAim', 'uRoll', 'uShift'].forEach(n => { U[n] = gl.getUniformLocation(pr, n); });
+    }
+  }
+}
+if (!U) stage.classList.add('fallback');
+
+let scale = MOBILE ? 0.5 : 0.55;
+let lastDraw = 0;
+const warp = $('#warp'), wctx = warp.getContext('2d');
+function bhResize() {
+  if (!U) return;
+  const W = stage.clientWidth, H = stage.clientHeight;
+  bhCv.width = Math.max(2, Math.round(W * scale)); bhCv.height = Math.max(2, Math.round(H * scale));
+  gl.viewport(0, 0, bhCv.width, bhCv.height); gl.uniform2f(U.uRes, bhCv.width, bhCv.height);
+}
+function warpResize() { const d = Math.min(devicePixelRatio || 1, 2); warp.width = stage.clientWidth * d; warp.height = stage.clientHeight * d; wctx.setTransform(d, 0, 0, d, 0, 0); }
+bhResize(); warpResize();
+addEventListener('resize', () => { if (vpChanged()) { bhResize(); warpResize(); tessResize(); } });
+
+const R0 = 26, R1 = 2.4;
+let sP = 0, simT = 0, prevMs = 0, yaw = 0, pitch = 0, frameAvg = 16, frames = 0, lastRead = '';
+function bhState(p) {
+  const e = sstep(0.04, 0.86, p);
+  return { dist: R0 * Math.pow(R1 / R0, e), e };
+}
+function drawBH(ms, p) {
+  const st = bhState(p);
+  const dil = Math.sqrt(Math.max(0.0001, 1 - 1 / st.dist));
+  if (U) {
+    gl.uniform1f(U.uT, simT);
+    gl.uniform1f(U.uDist, st.dist);
+    const portrait = stage.clientHeight > stage.clientWidth;
+    gl.uniform1f(U.uYaw, yaw + st.e * 1.9);                       // spiral in: the camera orbits as it falls
+    gl.uniform1f(U.uRoll, Math.pow(st.e, 2) * 0.42);
+    gl.uniform1f(U.uShift, portrait ? -0.38 * (1 - sstep(0, 0.6, st.e)) : 0);    // phones: hole sits in the upper half, clear of the name
+    gl.uniform1f(U.uPitch, pitch + Math.pow(st.e, 1.3) * 0.45);
+    gl.uniform1f(U.uFov, (portrait ? 1.3 : 1.55) - Math.pow(st.e, 1.4) * (portrait ? 0.8 : 0.95));
+    gl.uniform3f(U.uAim, Math.pow(st.e, 1.5) * 1.15, Math.pow(st.e, 1.5) * 0.55, 0.0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  // overlays
+  const lo = 1 - sstep(0.02, 0.12, p);
+  land.style.opacity = lo.toFixed(3);
+  shadeEl.style.opacity = lo.toFixed(3);
+  land.style.transform = RM ? '' : 'translateY(' + (-(1 - lo) * 40).toFixed(1) + 'px)';
+  // the horizon swallows the view: a black disk with a hot rim grows from the centre
+  const q = sstep(0.78, 0.94, p);
+  flash.style.opacity = q > 0 ? '1' : '0';
+  flash.style.setProperty('--r', (q * q * Math.hypot(stage.clientWidth, stage.clientHeight) * 0.62).toFixed(1) + 'px');
+  stage.style.opacity = (1 - sstep(0.94, 0.995, p)).toFixed(3);
+  notes.forEach(n => { const a = +n.dataset.at; n.classList.toggle('on', p > a && p < a + 0.14); });
+  // physics readout
+  let txt;
+  if (p < 0.93) {
+    const ratio = 1 / dil;
+    txt = VW < 560 ? 'r <b>' + st.dist.toFixed(2) + '</b> rₛ · 1 h here = ' + ratio.toFixed(2) + ' h outside'
+                   : 'r <b>' + st.dist.toFixed(2) + '</b> rₛ · dτ/dt ' + dil.toFixed(3) + ' · 1 h here = ' + ratio.toFixed(2) + ' h far away';
+  } else txt = insideTxt();
+  if (txt !== lastRead) { readout.innerHTML = txt; lastRead = txt; }
+}
+let tessZ = 0;
+const insideTxt = () => VW < 560 ? '<b>r &lt; rₛ</b> · tesseract z ' + tessZ.toFixed(1) : '<b>r &lt; rₛ</b> · inside the horizon · tesseract z ' + tessZ.toFixed(1);
+/* warp streaks: radial light trails whose length follows how fast you are falling */
+const STREAKS = []; { let s = 11; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647); for (let i = 0; i < (MOBILE ? 70 : 110); i++) STREAKS.push({ a: r() * 6.2832, r: 0.05 + r() * 1.1, k: 0.5 + r() }); }
+let warpAmt = 0, prevSP = 0;
+function drawWarp(dt, p) {
+  const W = stage.clientWidth, H = stage.clientHeight; wctx.clearRect(0, 0, W, H);
+  const v = Math.abs(sP - prevSP) / Math.max(dt, 0.001); prevSP = sP;
+  warpAmt += (Math.min(1, v * 2.2) * sstep(0.06, 0.14, p) * (1 - sstep(0.8, 0.9, p)) - warpAmt) * 0.12;
+  if (warpAmt < 0.01) return;
+  const cx = W / 2, cy = H / 2, R = Math.hypot(W, H) * 0.55;
+  wctx.lineWidth = 1; wctx.lineCap = 'round';
+  for (const s of STREAKS) {
+    s.r += dt * (0.08 + warpAmt * 1.6) * s.k * s.r;
+    if (s.r > 1.25) s.r = 0.06 + Math.random() * 0.12;
+    const r0 = s.r * R, r1 = r0 * (1 + warpAmt * 0.32 * s.k), ca = Math.cos(s.a), sa = Math.sin(s.a);
+    wctx.strokeStyle = 'rgba(255,232,190,' + (warpAmt * 0.55 * Math.min(1, s.r * 3)).toFixed(3) + ')';
+    wctx.beginPath(); wctx.moveTo(cx + ca * r0, cy + sa * r0); wctx.lineTo(cx + ca * r1, cy + sa * r1); wctx.stroke();
+  }
+}
+if (RM) {
+  yaw = 0.0; pitch = 0.085;
+  drawBH(0, 0);
+} else {
+  const loop = (ms) => {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, Math.max(0.001, (ms - prevMs) / 1000)); prevMs = ms;
+    sP += (diveP() - sP) * (TOUCH ? 0.16 : 0.1);
+    const dist = bhState(sP).dist;
+    simT += dt / Math.sqrt(Math.max(0.06, 1 - 1 / dist)) * 0.9;   // the outside appears to speed up as you fall
+    yaw += ((Math.sin(ms * 0.00005) * 0.18 + mxN * 0.14) - yaw) * 0.04;
+    pitch += ((0.085 - myN * 0.035) - pitch) * 0.04;
+    if (document.hidden) return;
+    if (sP < 0.995) {
+      // phones: a steady 30 fps reads smoother than an uneven 45
+      if (MOBILE && ms - lastDraw < 31) return;
+      const fdt = lastDraw ? Math.min(0.06, (ms - lastDraw) / 1000) : dt; lastDraw = ms;
+      drawBH(ms, sP);
+      drawWarp(fdt, sP);
+      // adaptive resolution keeps the dive smooth on integrated GPUs
+      frameAvg = frameAvg * 0.92 + fdt * 1000 * 0.08 / (MOBILE ? 2 : 1);
+      if (++frames % 45 === 0) {
+        if (frameAvg > 26 && scale > 0.28) { scale = Math.max(0.28, scale - 0.07); bhResize(); }
+        else if (frameAvg < 15 && scale < 0.75) { scale = Math.min(0.75, scale + 0.05); bhResize(); }
+      }
+    } else {
+      stage.style.opacity = '0';
+      const txt = insideTxt();
+      if (txt !== lastRead) { readout.innerHTML = txt; lastRead = txt; }
+    }
+  };
+  requestAnimationFrame(loop);
+}
+
+/* ======================================================================
+   TESSERACT — the far side of the horizon
+   An infinite lattice of strands receding to a vanishing point. Scrolling
+   moves you through it; scroll energy plucks the strings, which ring down
+   with light damping.
+   ====================================================================== */
+const tc = $('#tess'), tx2 = tc.getContext('2d');
+let needTess = true, TW = 0, TH = 0, TD = 1, camX = 0, camY = 0, energy = 0, lastY = scrollY;
+function tessResize() { TW = VW; TH = VH; TD = Math.min(devicePixelRatio || 1, MOBILE ? 1.5 : 2); tc.width = TW * TD; tc.height = TH * TD; tx2.setTransform(TD, 0, 0, TD, 0, 0); drawTess(0); needTess = true; }
+const N = 5, ZFAR = 26;
+let dust = [];
+{ let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647); for (let i = 0; i < 140; i++) dust.push([(r() * 2 - 1) * 6, (r() * 2 - 1) * 4, r() * ZFAR, r()]); }
+const STRINGS = [[-1, 3, 0.4], [1, -4, 0.7], [-1, -3, 0.15], [1, 4, 0.55], [-1, 2, 0.85], [1, -2, 0.3]];
+function drawTess(time, zz = tessZ, ga = 1) {
+  const ctx = tx2, W = TW, H = TH, cx = W / 2 + camX * 60, cy = H / 2 + camY * 40, F = Math.min(W, H) * (W < H ? 1.15 : 0.95);
+  ctx.clearRect(0, 0, W, H);
+  ctx.globalAlpha = ga;
+  const zf = ((zz % 1) + 1) % 1;
+  const P = (x, y, z) => [cx + (x - camX) / z * F, cy + (y - camY) / z * F];
+  ctx.lineWidth = 1;
+  // depth planes: wall grids outside the central corridor
+  for (let k = 0; k < ZFAR; k++) {
+    const z = k + 1 - zf; if (z < 0.35) continue;
+    const a = Math.min(1, (z - 0.35) * 1.5) * Math.exp(-z / 6.5) * 0.42;
+    if (a < 0.008) continue;
+    ctx.strokeStyle = 'rgba(229,169,60,' + a.toFixed(3) + ')';
+    ctx.beginPath();
+    for (let j = 2; j <= N; j++) for (const sy of [-1, 1]) { const A = P(-N, sy * j, z), B = P(N, sy * j, z); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); }
+    for (let i = 2; i <= N; i++) for (const sx of [-1, 1]) { const A = P(sx * i, -N, z), B = P(sx * i, N, z); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); }
+    ctx.stroke();
+  }
+  // longitudinal strands, faded in depth bands
+  const bands = [[0.35, 2, 0.16], [2, 5, 0.10], [5, 11, 0.055], [11, ZFAR, 0.025]];
+  bands.forEach(([z0, z1, a]) => {
+    ctx.strokeStyle = 'rgba(232,237,240,' + a + ')'; ctx.beginPath();
+    for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
+      if (Math.abs(i) < 2 && Math.abs(j) < 2) continue;
+      const A = P(i, j, z0), B = P(i, j, z1); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]);
+    }
+    ctx.stroke();
+  });
+  // plucked strings: standing waves on horizontal wall threads, damped
+  const amp = Math.min(0.22, energy * 0.0009);
+  STRINGS.forEach(([sx, j, ph], si) => {
+    for (let rep = 0; rep < 3; rep++) {
+      const zWorld = Math.floor(zz) + 2 + rep * 6 + si % 3, z = zWorld - zz; if (z < 0.6) continue;
+      const a = Math.exp(-z / 7) * 0.85;
+      ctx.strokeStyle = 'rgba(255,214,140,' + a.toFixed(3) + ')'; ctx.lineWidth = 1.2; ctx.beginPath();
+      for (let s = 0; s <= 40; s++) {
+        const u = s / 40, x = sx * (2 + u * (N - 2));
+        const y = j + Math.sin(u * Math.PI * (2 + si % 3)) * Math.sin(time * 0.012 * (1 + si * 0.13) + ph * 6) * amp;
+        const p = P(x, y, z); s ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]);
+      }
+      ctx.stroke();
+    }
+  });
+  ctx.lineWidth = 1;
+  // dust drifting toward you
+  for (const d of dust) {
+    let z = ((d[2] - zz) % ZFAR + ZFAR) % ZFAR + 0.3;
+    const p = P(d[0], d[1], z), a = Math.min(0.7, 1.2 / z) * (0.3 + d[3] * 0.7);
+    if (p[0] < 0 || p[0] > W || p[1] < 0 || p[1] > H) continue;
+    ctx.fillStyle = 'rgba(255,236,200,' + a.toFixed(2) + ')';
+    const r = Math.min(2.2, 0.6 + 1.4 / z); ctx.fillRect(p[0] - r / 2, p[1] - r / 2, r, r);
+  }
+  // keep the reading column calm
+  ctx.globalAlpha = 1;
+  if (W < 760) { ctx.fillStyle = 'rgba(6,8,12,0.42)'; ctx.fillRect(0, 0, W, H); }
+  else {
+    const shade = ctx.createLinearGradient(0, 0, W, 0);
+    shade.addColorStop(0, 'rgba(6,8,12,0.55)'); shade.addColorStop(0.55, 'rgba(6,8,12,0.25)'); shade.addColorStop(1, 'rgba(6,8,12,0)');
+    ctx.fillStyle = shade; ctx.fillRect(0, 0, W, H);
+  }
+}
+const tessTarget = () => Math.max(0, scrollY - diveRun()) / (MOBILE ? 200 : 260);
+tessZ = tessTarget();
+tessResize();
+if (RM) addEventListener('scroll', () => { tessZ = tessTarget(); drawTess(0); }, { passive: true });
+else {
+  let tcx = 0, tcy = 0, lastZd = -999, lastCX = 0, lastCY = 0;
+  const tl = (ms) => {
+    requestAnimationFrame(tl);
+    if (document.hidden) return;
+    const y = scrollY; energy += Math.abs(y - lastY) * 0.6; lastY = y; energy *= 0.95;
+    tessZ += (tessTarget() - tessZ) * 0.08;
+    tcx += (mxN * 0.35 - tcx) * 0.03; tcy += (myN * 0.25 - tcy) * 0.03; camX = tcx; camY = tcy;
+    const dp = diveP();
+    if (dp > 0.86) {
+      // emerging from the horizon: you fly forward out of the dark into the lattice
+      const intro = 1 - sstep(0.9, 1, sP);
+      const zd = tessZ - intro * 14;
+      // redraw only while something moves (saves battery when the page is still)
+      const moving = Math.abs(zd - lastZd) > 0.0005 || energy > 3 || Math.abs(camX - lastCX) > 0.0005 || Math.abs(camY - lastCY) > 0.0005;
+      if (moving || needTess) { drawTess(ms, zd, 1 - intro * 0.92); lastZd = zd; lastCX = camX; lastCY = camY; needTess = false; }
+    }
+    updateGauge();
+    document.body.classList.toggle('inside-now', dp > 0.99);
+  };
+  requestAnimationFrame(tl);
+}
+/* ---------------- depth gauge ---------------- */
+const gauge = $('#gauge'), gmk = $('#gmk'), gl2 = $('#gl');
+const gTicks = ['work', 'caps', 'log', 'contact'];
+let gLast = '', gTops = [];
+const docTop = (el) => el.getBoundingClientRect().top + scrollY;
+function placeTicks() {
+  gauge.querySelectorAll('i').forEach(n => n.remove());
+  const max = document.documentElement.scrollHeight - VH;
+  gTops = gTicks.map(id => docTop(document.getElementById(id)));
+  [diveRun()].concat(gTops.map(y => y - VH * 0.3)).forEach(y => {
+    const i = document.createElement('i'); i.style.top = (Math.min(1, Math.max(0, y / max)) * 100).toFixed(2) + '%'; gauge.append(i);
+  });
+}
+function updateGauge() {
+  const max = document.documentElement.scrollHeight - VH, f = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+  gmk.style.top = (f * 100).toFixed(2) + '%'; gl2.style.top = (f * 100).toFixed(2) + '%';
+  let lab;
+  if (diveP() < 0.94) lab = 'r ' + bhState(sP).dist.toFixed(1) + ' rₛ';
+  else { lab = 'z ' + tessZ.toFixed(0); gTicks.forEach((id, i) => { if (scrollY + VH * 0.5 >= gTops[i]) lab = id.toUpperCase() + ' · z ' + tessZ.toFixed(0); }); }
+  if (lab !== gLast) { gl2.textContent = lab; gLast = lab; }
+}
+addEventListener('load', placeTicks); addEventListener('resize', () => setTimeout(placeTicks, 50)); placeTicks();
+if (RM) { updateGauge(); addEventListener('scroll', updateGauge, { passive: true }); }
+
+/* ---------------- touch: the centred dossier row locks on ---------------- */
+if (TOUCH || innerWidth <= 800) {
+  const rows = Array.from(document.querySelectorAll('.mr'));
+  const rio = new IntersectionObserver((en) => en.forEach(x => {
+    if (x.isIntersecting) { rows.forEach(r => r.classList.toggle('act', r === x.target)); }
+  }), { rootMargin: '-46% 0px -46% 0px' });
+  rows.forEach(r => rio.observe(r));
+}
+
+/* ---------------- bottom sheet: drag down to close ---------------- */
+{
+  const dp = $('#dp'); let y0 = null, dy = 0;
+  dp.addEventListener('touchstart', (e) => { if (dp.scrollTop <= 0 && innerWidth <= 800) { y0 = e.touches[0].clientY; dy = 0; dp.style.transition = 'none'; } }, { passive: true });
+  dp.addEventListener('touchmove', (e) => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); dp.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
+  dp.addEventListener('touchend', () => { if (y0 === null) return; dp.style.transition = ''; dp.style.transform = ''; if (dy > 90) closeDossier(); y0 = null; });
+}
+
+}
+</script>
+</body>
+</html>
